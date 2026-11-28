@@ -213,14 +213,15 @@ void campusGraph::displayGraph(const std::vector<std::string>& acceptedBuildings
 		std::cout << building << "   -->   "; // Prints accepted building first 
 
 		auto it = adjList.find(normalizedBldg); // find building in adj list 
-		if (it != adjList.end()) {
+		if (it != adjList.end() && !it->second.empty()) {
 			// Iterate only through this building's connections
 			for (const auto& neighbor : it->second) { 
 				std::cout << neighbor << ", ";
 			}
 			std::cout << "\n";
-		} else {
-			std::cout << "No connections found \n";
+		}
+		else {
+			std::cout << "No Connections found\n";
 		}
 	}
 	std::cout << "====================================================" << std::endl;
