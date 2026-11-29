@@ -86,7 +86,12 @@ bool campusGraph::isAdjacent(const std::string& src, const std::string& dest) co
 // loads connections.txt
 void campusGraph::loadFromFile(const std::string& filename, 
 							const std::vector<std::string>& acceptedBuildings) {
-	
+	// Register all accepted buildings as vertices first so isolated buildings
+	// and empty/missing connections files still work in BFS
+	for (const auto& building : acceptedBuildings) {
+		addVertex(building);
+	}
+
 	std::string displayFilename = "connections.txt";
 
 	// catches error if the file doesn't open -- won't crash 
@@ -168,12 +173,10 @@ void campusGraph::loadFromFile(const std::string& filename,
               << "' and '" << actualDest << "'.\n";
     		rejected++;
     		continue;
-}
-		// check #6 : insert the edge into the graph (addVertex and addEdge)
-			for (const auto& building : acceptedBuildings) {
-				addVertex(building);
-			}
-        	addEdge(BuildingA, BuildingB);
+        }
+
+		// check #6 : insert the edge into the graph
+        addEdge(BuildingA, BuildingB);
         accepted++;
 	}
 	file.close();
@@ -234,11 +237,17 @@ const std::unordered_map<std::string, std::vector<std::string>>& campusGraph::ge
 // BFS searching for reachable buildings
 void campusGraph::BFS(const std::string& startNode, const std::string& endNode, const std::vector<std::string>& acceptedBuildings)
 {
+	(void)acceptedBuildings;
 	const std::string normalizedStart = normalizeBuildingName(startNode);
 	const std::string normalizedEnd = normalizeBuildingName(endNode);
 
 	if (adjList.find(normalizedStart) == adjList.end()) { // checks start node 
 		std::cout << normalizedStart << " is not a valid building. Try again. \n";
+		return;
+	}
+
+	if (adjList.find(normalizedEnd) == adjList.end()) { // checks end node
+		std::cout << normalizedEnd << " is not a valid building. Try again. \n";
 		return;
 	}
 
@@ -308,7 +317,6 @@ void campusGraph::BFS(const std::string& startNode, const std::string& endNode, 
 	else {
 		std::cout << " === No path exists between " << normalizedStart << " and " << normalizedEnd << " === \n";
 	}
-
 }
 
 void campusGraph::reachableBFS(const std::string& startNode, const std::vector<std::string>& acceptedBuildings)
@@ -320,14 +328,30 @@ void campusGraph::reachableBFS(const std::string& startNode, const std::vector<s
 		return;
 	}
 
+	// Map normalized names back to original building capitalization for display
+	std::unordered_map<std::string, std::string> displayNames;
+	for (const auto& building : acceptedBuildings) {
+		displayNames[normalizeBuildingName(building)] = building;
+	}
+
 	std::unordered_set<std::string> visited;
+	std::unordered_map<std::string, int> distance;
 	std::queue<std::string> q;
+
 	visited.insert(normalizedStart);
+	distance[normalizedStart] = 0;
 	q.push(normalizedStart);
+
+	std::cout << "From " << displayNames[normalizedStart] << ":\n";
+	size_t reachableCount = 0;
 
 	while (!q.empty()) {
 		const std::string current = q.front();
 		q.pop();
+		++reachableCount;
+
+		std::string label = displayNames.count(current) ? displayNames[current] : current;
+		std::cout << label << " (distance " << distance[current] << ")\n";
 
 		auto it = adjList.find(current);
 		if (it == adjList.end()) {
@@ -337,24 +361,14 @@ void campusGraph::reachableBFS(const std::string& startNode, const std::vector<s
 		for (const std::string& neighbor : it->second) {
 			if (visited.find(neighbor) == visited.end()) {
 				visited.insert(neighbor);
+				distance[neighbor] = distance[current] + 1;
 				q.push(neighbor);
 			}
 		}
 	}
 
-	size_t reachableCount = 0;
-	for (const auto& building : acceptedBuildings) {
-		if (visited.find(normalizeBuildingName(building)) != visited.end()) {
-			++reachableCount;
-		}
-	}
-
-	for (const auto& neighbor : acceptedBuildings) {
-		BFS(normalizedStart, neighbor, acceptedBuildings);
-	}
 	std::cout << "--------------------------------------------------- \n";
-	std::cout << "Reachable : " << reachableCount << " of " << no_vertices_ << " building(s). \n";
-	std::cout << "\n";
+	std::cout << "Reachable: " << reachableCount << " of " << acceptedBuildings.size() << " buildings\n\n";
 }
 
 // Display Counts and Degrees of each vertex(building)!! ! 

@@ -5,7 +5,6 @@
 #ifndef CAMPUS_GRAPH_H
 #define CAMPUS_GRAPH_H
 
-#include <iostream>
 #include <vector>
 #include <unordered_map>
 #include <fstream>		

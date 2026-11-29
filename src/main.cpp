@@ -207,18 +207,16 @@ int main(int argc, char* argv[]) {
 			break;	
 		case 8:
 			// Find shortest path (BFS)
-						{
-		std::string userStart;
-		std::string userEnd;
-		std::string line;
+		{
+			std::string userStart;
+			std::string userEnd;
 
-		std::cout << "===== Find Shortest Path (BFS) =====" << std::endl;
-		std::cout << " - Available buildings: " << std::endl;
+			std::cout << "===== Find Shortest Path (BFS) =====" << std::endl;
+			std::cout << " - Available buildings: " << std::endl;
 
-		
-		for (const auto& building : acceptedBuildings) {
-    		std::cout << building << '\n';
-		} // Lists all the buildings in the acceptedBuildings vector
+			for (const auto& building : acceptedBuildings) {
+				std::cout << building << '\n';
+			} // Lists all the buildings in the acceptedBuildings vector
 
 			std::cout << "-------------------------------------------" << std::endl;
 			std::cout << "What building would you like to start from? (Please enter the building name): ";
@@ -251,7 +249,7 @@ int main(int argc, char* argv[]) {
 			std::cout << "Enter department name to search: ";
 			std::string targetDept;
 			std::getline(std::cin, targetDept);
-			if (targetDept.empty()) {
+			if (HashTable::trim(targetDept).empty()) {
 				std::cout << "====== Error: Department name cannot be blank. ======" << std::endl;
 			} else {
 				deptTree.searchDepartment(targetDept);
