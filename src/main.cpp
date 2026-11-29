@@ -139,7 +139,7 @@ int main(int argc, char* argv[]) {
             std::string rawId;
             std::getline(std::cin, rawId);
             if (HashTable::trim(rawId).empty()) {
-                std::cout << " ====== Error: Facility ID cannot be blank. ======";
+                std::cout << " ====== Error: Facility ID cannot be blank. ======"<< std::endl;
             } else {
                 facilityTable.searchAndPrintById(rawId);
             }

@@ -19,7 +19,8 @@ private:
     DepartmentNode* findNode(DepartmentNode* node, const std::string& name);
     void printHierarchy(DepartmentNode* node, int depth);
     void printPreorder(DepartmentNode* node);
-    
+    int countLeaves(DepartmentNode* node);
+    int computeHeight(DepartmentNode* node);
     // Normalize user/file strings so minor formatting differences do not fail lookups
     std::string toLowerCase(const std::string& str);
     std::string trimWhitespace(const std::string& str);
@@ -42,6 +43,7 @@ public:
     void searchDepartment(const std::string& name);
     void displayHierarchy();
     void displayPreorder();
+    void displayStatistics();
 };
 
 #endif
