@@ -273,7 +273,7 @@ int main(int argc, char* argv[]) {
 			break;
 		case 15: 
 			// department statictis 
-			//deptTree.
+			deptTree.displayStatistics();
 			break;
 		case 16: 
 			// Facility category report: for each distinct category, display facility count and percentage of all accepted facilities (one decimal place). Group category names ignoring capitalization and preserve the spelling of the first accepted category. Display the total count. If no facilities exist, state that none are available and show total zero; never divide by zero.
