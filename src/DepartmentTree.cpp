@@ -164,6 +164,23 @@ void DepartmentTree::displayPreorder() {
     printPreorder(root);
 }
 
+void DepartmentTree::printPostorder(DepartmentNode* node) {
+    if (node == nullptr) return;
+    // (taken from destroy tree logic, both post order anyways.)
+    for (size_t i = 0; i < node->children.size(); i++) {
+        printPostorder(node->children[i]);
+    }
+    std::cout << node->name << "\n";
+}
+
+void DepartmentTree::displayPostorder() {
+    if (root == nullptr) {
+        std::cout << "====== Tree is empty. ======\n";
+        return;
+    }
+    printPostorder(root);
+}
+
 bool DepartmentTree::loadFromFile(const string& filename) {
     ifstream file(filename);
     int accepted = 0;
