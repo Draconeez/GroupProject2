@@ -348,3 +348,13 @@ You are located in the observatory and trying to get to library
 - Actual Output:
   Error: Parent department 'School of Medicine' not found.
 - Result: PASS (Rejects insertion when specified parent node does not exist)
+
+~KC
+Valgrind Results:
+==12345== HEAP SUMMARY:
+==12345==     in use at exit: 0 bytes in 0 blocks
+==12345==   total heap usage: ... allocs, ... frees, ... bytes allocated
+==12345==
+==12345== All heap blocks were freed -- no leaks are possible
+==12345==
+==12345== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

@@ -6,36 +6,41 @@ The program is organized into modular C++ classes separated into header files
 (include/) and implementation files (src/):
 
 Facility (include/Facility.h, src/Facility.cpp):
-  -Encapsulates a single campus facility record with four private string members:
-  facilityID, facilityName, facilityBuilding, and facilityCategory. Provides
-  constructors, const getters, setters, and DisplayFacilityInfo() to output
-  records cleanly.
+  - Encapsulates a single campus facility record with four private string
+    members: facilityID, facilityName, facilityBuilding, and facilityCategory.
+    Provides constructors, const getters, setters, and DisplayFacilityInfo()
+    to output records cleanly.
 
 HashNode & HashTable (include/HashTable.h, src/HashTable.cpp):
-  -Implements the custom separate-chaining hash table keyed by normalized
-  Facility ID. Maintains a dynamic bucket array (HashNode** table) for O(1)
-  average-time ID lookups alongside a std::vector<Facility> (fileOrderFacilities)
-  to preserve exact file insertion order when viewing all facilities, and a
-  std::vector<std::string> (canonCategories) to preserve the spelling of the
-  first accepted record for each category.
+  - Implements the custom separate-chaining hash table keyed by normalized
+    Facility ID. Maintains a dynamic bucket array (HashNode** table) for O(1)
+    average-time ID lookups alongside a std::vector<Facility>
+    (fileOrderFacilities) to preserve exact file insertion order when viewing
+    all facilities or running name/category searches, and a
+    std::vector<std::string> (canonCategories) to preserve the spelling of the
+    first accepted record for each category. Also provides case-insensitive
+    name search, category search, and the facility category report.
 
 campusGraph (include/CampusGraph.h, src/CampusGraph.cpp):
-  -Represents campus buildings as vertices and walkways as undirected edges using
-  an adjacency list representation. Supports loading connections from file,
-  adding undirected edges, and displaying building adjacency lists.
+  - Represents campus buildings as vertices and walkways as undirected edges
+    using an adjacency list representation. Supports loading connections from
+    file, adding undirected edges, displaying building adjacency lists,
+    displaying building counts and degrees, finding reachable buildings and
+    shortest paths with BFS, and generating the graph connectivity report.
 
 DepartmentNode & DepartmentTree (include/DepartmentNode.h, include/DepartmentTree.h, src/DepartmentTree.cpp):
-  -Implements a general tree where each DepartmentNode stores a department name,
-  a parent pointer, and a std::vector<DepartmentNode*> of child pointers (allowing
-  any number of children). Supports file loading with validation, adding
-  departments in memory, case-insensitive department search (reporting parent,
-  direct-child count, and depth), indented hierarchy display, preorder
-  traversal, and recursive postorder destructor cleanup (destroyTree).
+  - Implements a general tree where each DepartmentNode stores a department
+    name, a parent pointer, and a std::vector<DepartmentNode*> of child
+    pointers (allowing any number of children). Supports file loading with
+    validation, adding departments in memory, case-insensitive department
+    search (reporting parent, direct-child count, and depth), indented
+    hierarchy display, preorder/postorder/level-order traversals, department
+    statistics, and recursive postorder destructor cleanup (destroyTree).
 
 Main Driver (src/main.cpp):
-  -Coordinates command-line data directory selection, sequential file loading
-  (buildings.txt, connections.txt, facilities.txt, departments.txt), input
-  validation, and the repeating 10-option Milestone 1 user menu.
+  - Coordinates command-line data directory selection, sequential file loading
+    (buildings.txt, facilities.txt, departments.txt, connections.txt), input
+    validation, and the repeating 18-option user menu.
 
 2. CUSTOM ID HASH TABLE DESIGN
 
@@ -89,16 +94,30 @@ places the new node).
 How Collisions are Counted:
 When insert() is called, the function first computes index = hashFunction(normId)
 and traverses the linked list at table[index] to check for duplicate IDs.
--If a matching ID is found in the chain, the record is immediately rejected as
+- If a matching ID is found in the chain, the record is immediately rejected as
   a duplicate, the original entry is left unchanged, and collisionCount is NOT
   incremented.
--Only after confirming the ID is unique does insert() check whether
+- Only after confirming the ID is unique does insert() check whether
   table[index] != nullptr. If the bucket is non-empty, collisionCount is
   incremented by 1, and the new node is appended to the tail of the bucket's
   chain.
 
 Under capacity = 17, "F001" and "F014" both hash to bucket index 11, and "F002"
 and "F015" both hash to bucket index 12, which is demonstrated in testdata/.
+
+Name Search, Category Search, and Category Report
+- Search by Name (Option 3): Trims and lowercases the user query, then scans
+  fileOrderFacilities for case-insensitive substring matches and displays all
+  matching facilities in file order.
+- Search by Category (Option 4): Trims and lowercases the user query, then
+  scans fileOrderFacilities for case-insensitive exact category matches and
+  displays all matching facilities in file order.
+- Facility Category Report (Option 16): Uses canonCategories (populated in
+  first-accepted order by resolveCategorySpelling()) so capitalization variants
+  are grouped under the first accepted spelling. Counts facilities per category,
+  calculates each percentage of all accepted facilities to one decimal place,
+  and displays the total. If no facilities are loaded, it prints a message with
+  Total: 0 and avoids division by zero.
 
 3. DEPARTMENT HIERARCHY TREE DESIGN (DepartmentNode & DepartmentTree)
 
@@ -117,47 +136,82 @@ like "cOmPuTeR sCiEnCe" or "cybersecurity" match reliably.
 - File Loading (departments.txt): Validates pipe-delimited fields and rejects
   malformed lines, duplicate department names, or entries whose parent cannot
   be resolved in the tree.
-- Runtime Insertion (Option 6): Rejects duplicate department names and rejects
+- Runtime Insertion (Option 9): Rejects duplicate department names and rejects
   insertions when the specified parent department does not exist, preserving
   tree integrity.
 
-Traversal, Search & Memory Management
-- Search (Option 7): Traverses the tree to locate the matching department and
+Traversal, Search, Statistics & Memory Management
+- Search (Option 10): Traverses the tree to locate the matching department and
   reports its canonical name, parent name, direct child count, and depth.
-- Hierarchy Display (Option 8): Prints departments with indentation reflecting
-  each node's depth in the hierarchy.
-- Preorder Traversal (Option 9): Visits each node before recursively visiting
-  its children.
-- Cleanup (~DepartmentTree / destroyTree): Uses recursive post-order traversal
+- Hierarchy Display (Option 11): Prints departments with four spaces of
+  indentation per depth level.
+- Preorder Traversal (Option 12): Visits each node before recursively visiting
+  its children in insertion order.
+- Postorder Traversal (Option 13): Recursively visits all children in insertion
+  order before printing the parent department.
+- Level-Order Traversal (Option 14): Uses a std::queue<DepartmentNode*> to
+  visit departments breadth-first, level by level, in insertion order.
+- Department Statistics (Option 15): Reports total departments, leaf department
+  count (nodes with no children), and tree height (maximum edges from root to a
+  leaf, where a single-root tree has height 0). If the tree is empty, it prints
+  0 total departments, 0 leaf departments, and Tree height: N/A.
+- Cleanup (~DepartmentTree / destroyTree): Uses recursive postorder traversal
   so child nodes are deleted before their parent node, preventing dangling
   pointers and memory leaks on exit.
-
-
 
 4. CAMPUS GRAPH DESIGN (CampusGraph.cpp & CampusGraph.h)
 
 Structure and Graph Representation
-Each vertex stores a validated building, and every edge stores all of the undirected 
-connections between the validated buildings. All of the edges and buildings are
-normalized before they are inout into the system -- the edges are all stored within an
-adjacency list, which is made up of an array and filtered through with a queue in 
-the BFS functions. 
+Each vertex stores a validated building, and every edge stores the undirected
+connections between validated buildings. All edges and buildings are normalized
+before they are input into the system. The edges are stored within an adjacency
+list (std::unordered_map<std::string, std::vector<std::string>>) and traversed
+with a queue in the BFS functions.
 
 Normalization and Campus Graph Filtering
-- Before any building connections are pulled from the Connections.txt file, it 
-  filters out all incorrectly formatted text. It checks for excess whitespace, 
-  differing capitalization, checks the correct amount of split cases, and ensures there 
-  are no repeat connctions. 
-- Once all building connections are validated, all buildings are pulled from the 
-  already normalized Buildings.txt and implemented as vertexes 
-- Connections.txt is added to the addEdge function which adds the connected 
-  buildings to the edge adjacency list.
+- At the start of loadFromFile(), all buildings accepted from buildings.txt are
+  added as vertices first so isolated buildings and empty/missing connection
+  files still exist in the graph.
+- Before any building connections are pulled from connections.txt, the loader
+  filters out incorrectly formatted lines. It checks for excess whitespace,
+  differing capitalization, the correct number of pipe-separated fields, unknown
+  building references, self-loops, and duplicate connections.
+- Valid entries from connections.txt are passed to addEdge(), which adds both
+  directions to the adjacency list.
 
-  Adjacency List - Choice
-  An adjacency list was chosen over a matrix for a few simple reasons. 
-  - Adjacency Lists are better for Navigation maps, whilst Matrices are bets used for more 
-   information dense information set
-  - While this project is on a smaller scale -- if thise was implemented into a bigger system,
-    the adjacnecny list adjusts better to a bigger graph size, while the matrix does not -- 
-    On bigger projects, the list saves memory and runtime
-  - The adjacency lists is beter for BFS searching and neighbor scanning. 
+Adjacency List - Choice
+An adjacency list was chosen over an adjacency matrix for a few simple reasons:
+- Adjacency lists are better for navigation maps, while matrices are better
+  suited for dense graphs.
+- While this project is on a smaller scale, if it were expanded into a larger
+  system, an adjacency list scales better with graph size and saves both memory
+  and runtime compared to a matrix.
+- An adjacency list is faster for BFS searching and neighbor scanning.
+
+BFS Navigation and Connectivity Report
+- Reachable Buildings (Option 7): Validates the starting building and runs a
+  single BFS pass using a queue, visited set, and distance map to list all
+  reachable buildings with their hop distances and the total reachable count.
+- Shortest Path (Option 8): Validates both start and destination buildings,
+  runs BFS while tracking parent pointers and distances, and reconstructs the
+  shortest path with hop count (or reports if no path exists).
+- Graph Connectivity Report (Option 17): Displays total buildings, total
+  connections, every building tied for highest degree, isolated buildings (or
+  None), and the number of connected components found via BFS. If no buildings
+  are loaded, it displays zero totals cleanly.
+
+5. TIME & SPACE COMPLEXITY SUMMARY
+Let N = facilities or departments, C = distinct categories, V = buildings,
+E = connections, h = tree height, w = max level width.
+
+- HashTable:
+  - insert / searchById: O(1) average, O(N) worst case; O(1) space per node.
+  - displayAll / searchByName / searchByCategory: O(N) time.
+  - displayCategoryReport: O(N * C) time, O(C) space.
+- campusGraph:
+  - displayGraph / reachableBFS / BFS / GraphConnecvityReport: O(V + E) time, O(V) space.
+  - displayCAD: O(V) time, O(1) space.
+- DepartmentTree:
+  - addDepartment / searchDepartment / displayHierarchy / preorder / postorder /
+    statistics / destroyTree: O(N) time, O(h) stack space.
+  - displayLevelOrder: O(N) time, O(w) queue space.
