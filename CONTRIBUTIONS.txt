@@ -16,8 +16,18 @@ Testing and refining bucket-chain traversal alongside these menu fixes kept faci
 
 == Member B - Will ==
 - Campusgraph Class, adjacency list 
-- BFS, Degrees, Display, file loading, edges 
-- Menu loop and menu options 3, 4, 5
+- Fild loading, testing, validation and warining report for Connections.txt
+- BFS, Degrees, Display, Adding edges and vertexes while cross referencing Connections.txt and Buildings.txt,
+and the Graph Connecvity Report
+- Menu loop and menu options 5, 6, 7, 8, and 17. 
+
+Reflection: 
+For Project 2, the Smart Campus Navigation and Facility Analytics System, I was in charge of designing and 
+implementing the Campus Graph system. I added all uses of the graph system, including the adjacency list display, 
+counts and degrees, BFS, BFS reachability, and the Graph Connectivity Report. I briefly reviewed KC's code, and 
+did not run into any syntax or logic errors. The only bugs I found were in my own code, most recently a logic
+error within the dispay graph -- Obseervatory was not showing up "No Connections Found" but rather, blank. 
+Adding an "if empty" statement fixed this error. 
 
 
 
