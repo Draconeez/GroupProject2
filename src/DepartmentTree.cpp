@@ -258,3 +258,45 @@ bool DepartmentTree::loadFromFile(const string& filename) {
     cout << filename << ": " << accepted << " accepted, " << rejected << " rejected \n";
     return true;
 }
+int DepartmentTree::countLeaves(DepartmentNode* node) 
+{
+    if (node == nullptr) return 0;
+    if (node->children.empty()) return 1;
+
+    int leafCount = 0;
+    for (size_t i = 0; i < node->children.size(); i++) {
+        leafCount += countLeaves(node->children[i]);
+    }
+    return leafCount;
+}
+
+int DepartmentTree::computeHeight(DepartmentNode* node) 
+{
+    if (node == nullptr) return -1;
+    if (node->children.empty()) return 0;
+
+    int maxChildHeight = 0;
+    for (size_t i = 0; i < node->children.size(); i++) {
+        int childHeight = computeHeight(node->children[i]);
+        if (childHeight > maxChildHeight) {
+            maxChildHeight = childHeight;
+        }
+    }
+    return 1 + maxChildHeight;
+}
+void DepartmentTree::displayStatistics() {
+    cout << "====== Department Statistics ======\n";
+    if (root == nullptr) {
+        cout << "Total departments: 0\n";
+        cout << "Leaf departments: 0\n";
+        cout << "Tree height: N/A\n";
+        return;
+    }
+
+    int leaves = countLeaves(root);
+    int height = computeHeight(root);
+
+    cout << "Total departments: " << totalDepartments << "\n";
+    cout << "Leaf departments: " << leaves << "\n";
+    cout << "Tree height: " << height << "\n";
+}
