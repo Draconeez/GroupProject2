@@ -7,6 +7,7 @@
 #include <iostream>
 #include <fstream>
 #include <cctype>
+#include <queue>
 
 using namespace std;
 
@@ -299,4 +300,25 @@ void DepartmentTree::displayStatistics() {
     cout << "Total departments: " << totalDepartments << "\n";
     cout << "Leaf departments: " << leaves << "\n";
     cout << "Tree height: " << height << "\n";
+}
+void DepartmentTree::displayLevelOrder() {
+    if (root == nullptr) {
+        cout << "====== Tree is empty. ======\n";
+        return;
+    }
+
+    queue<DepartmentNode*> q;
+    q.push(root);
+
+    while (!q.empty()) {
+        DepartmentNode* current = q.front();
+        q.pop();
+
+        cout << current->name << "\n";
+
+        // Enqueue children in insertion order so each level prints left-to-right
+        for (size_t i = 0; i < current->children.size(); i++) {
+            q.push(current->children[i]);
+        }
+    }
 }

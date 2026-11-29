@@ -269,6 +269,7 @@ int main(int argc, char* argv[]) {
 			deptTree.displayPostorder();
 			break;
 		case 14:
+			deptTree.displayLevelOrder(); // **Display the departments in level-order traversal order as a sequence, without indentation.
 			// Level-order traversal
 			break;
 		case 15: 

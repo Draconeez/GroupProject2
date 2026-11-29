@@ -46,6 +46,7 @@ public:
     void displayHierarchy();
     void displayPreorder();
     void displayPostorder();
+    void displayLevelOrder();
     void displayStatistics();
 };
 
