@@ -280,11 +280,13 @@ int main(int argc, char* argv[]) {
 		case 17:
 			// Graph connectivity report: display total buildings, total connections, every building tied for highest degree, isolated buildings (or None), and the number of connected components. If there are no buildings, display a clear message with zero totals.
 			// Graph connectivity report (Final) -- EXAMPLE
-			// Total buildings: 
+			// Total buildings: 7
 			// Total connections: 6
 			// Highest degree (3): Student Union
 			// Isolated buildings: Observatory
-			// Connected components: 
+			// Connected components: Total buildings: 7. Total connections: 6. There are two connected 
+			// components: one containing six buildings and one containing Observatory.
+			graph.GraphConnecvityReport(acceptedBuildings);
 			break;
 		case 18:
 			// Exit
