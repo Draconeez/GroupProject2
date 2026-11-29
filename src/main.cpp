@@ -246,6 +246,7 @@ int main(int argc, char* argv[]) {
 		}
 		case 10:
 		{
+			// Search for a department by name
 			std::cout << "Enter department name to search: ";
 			std::string targetDept;
 			std::getline(std::cin, targetDept);
@@ -271,7 +272,7 @@ int main(int argc, char* argv[]) {
 			// Level-order traversal
 			break;
 		case 15: 
-			// department statictis 
+			// department statistics
 			deptTree.displayStatistics();
 			break;
 		case 16: 
@@ -286,6 +287,7 @@ int main(int argc, char* argv[]) {
 			// Exit
 			break;
 		default:
+		// Invalid option handling
 			std::cout << "====== Invalid option. Please try again. ======" << std::endl;
 			break;
 		}
