@@ -131,3 +131,33 @@ Traversal, Search & Memory Management
 - Cleanup (~DepartmentTree / destroyTree): Uses recursive post-order traversal
   so child nodes are deleted before their parent node, preventing dangling
   pointers and memory leaks on exit.
+
+
+
+4. CAMPUS GRAPH DESIGN (CampusGraph.cpp & CampusGraph.h)
+
+Structure and Graph Representation
+Each vertex stores a validated building, and every edge stores all of the undirected 
+connections between the validated buildings. All of the edges and buildings are
+normalized before they are inout into the system -- the edges are all stored within an
+adjacency list, which is made up of an array and filtered through with a queue in 
+the BFS functions. 
+
+Normalization and Campus Graph Filtering
+- Before any building connections are pulled from the Connections.txt file, it 
+  filters out all incorrectly formatted text. It checks for excess whitespace, 
+  differing capitalization, checks the correct amount of split cases, and ensures there 
+  are no repeat connctions. 
+- Once all building connections are validated, all buildings are pulled from the 
+  already normalized Buildings.txt and implemented as vertexes 
+- Connections.txt is added to the addEdge function which adds the connected 
+  buildings to the edge adjacency list.
+
+  Adjacency List - Choice
+  An adjacency list was chosen over a matrix for a few simple reasons. 
+  - Adjacency Lists are better for Navigation maps, whilst Matrices are bets used for more 
+   information dense information set
+  - While this project is on a smaller scale -- if thise was implemented into a bigger system,
+    the adjacnecny list adjusts better to a bigger graph size, while the matrix does not -- 
+    On bigger projects, the list saves memory and runtime
+  - The adjacency lists is beter for BFS searching and neighbor scanning. 

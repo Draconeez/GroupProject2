@@ -266,12 +266,14 @@ int main(int argc, char* argv[]) {
 			break;
 		case 13: 
 			//  Postorder traversal 
+			//deptTree.
 			break;
 		case 14:
 			// Level-order traversal
 			break;
 		case 15: 
 			// department statictis 
+			//deptTree.
 			break;
 		case 16: 
 			// Facility category report: for each distinct category, display facility count and percentage of all accepted facilities (one decimal place). Group category names ignoring capitalization and preserve the spelling of the first accepted category. Display the total count. If no facilities exist, state that none are available and show total zero; never divide by zero.
@@ -279,13 +281,6 @@ int main(int argc, char* argv[]) {
 			break;
 		case 17:
 			// Graph connectivity report: display total buildings, total connections, every building tied for highest degree, isolated buildings (or None), and the number of connected components. If there are no buildings, display a clear message with zero totals.
-			// Graph connectivity report (Final) -- EXAMPLE
-			// Total buildings: 7
-			// Total connections: 6
-			// Highest degree (3): Student Union
-			// Isolated buildings: Observatory
-			// Connected components: Total buildings: 7. Total connections: 6. There are two connected 
-			// components: one containing six buildings and one containing Observatory.
 			graph.GraphConnecvityReport(acceptedBuildings);
 			break;
 		case 18:

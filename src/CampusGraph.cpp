@@ -390,6 +390,7 @@ void campusGraph::displayCAD(const std::vector<std::string>& acceptedBuildings)
 
 void campusGraph::GraphConnecvityReport(const std::vector<std::string>& acceptedBuildings) const {
 	
+	std::cout << "---------------------------------------------- \n";
 	// Getting the total amount of buildings -- Borrowed from CAD
 	const size_t totalVertices = acceptedBuildings.size();
 	std::cout << "Total buildings: " << totalVertices << "\n";
@@ -486,4 +487,5 @@ void campusGraph::GraphConnecvityReport(const std::vector<std::string>& accepted
 	}
 
 	std::cout << "Connected components: " << componentCount << "\n";
+	std::cout << "---------------------------------------------- \n";
 };

@@ -122,79 +122,36 @@ Total facilities: 12
 
 
 
+
+
 === Member B - (William Jenkins) - CampusGraph functions Test Results === 
 
-./groupProj2
+1. File Loading and Validation (Connections.txt file loading) -- TEST DATA 
+whj0018@cell15-cse:~$ ./groupProj2 testdata
+- Input: test_data/Connections.txt
+- Expected Output: Valid connections loaded with 5 rejected incorrect entries (with test data). 
+- Actual Output:
 
-buildings.txt: 7 accepted, 0 rejected
-facilities.txt: 10 accepted, 0 rejected (hash capacity 17, entries 10, collisions 0)
-data/departments.txt: 7 accepted, 0 rejected
-===== Welcome to the Campus Navigation and Facility Analytics System! =====
-Select an option from the menu below:
- 1. View all facilities
- 2. Search facility by ID
- 3. View campus graph
- 4. Display graph counts and degrees
- 5. Find reachable buildings(BFS)
- 6. Add department
- 7. Search department
- 8. Display department hierarchy
- 9. Run preorder traversal
- 10. Exit
-Enter your choice: 3
- ====== Connections between Campus Buildings ===== 
-gym   -->   student union, business building,
-engineering building   -->   science building,
-science building   -->   student union, engineering building,
-business building   -->   library, gym,
-student union   -->   library, science building, gym,
-library   -->   student union, business building,
-====================================================
+Warning [connections.txt:10]: Unknown building reference 'Library' or 'Space Station'.
+Warning [connections.txt:11]: Duplicate edge between 'Library' and 'Student Union'.
+Warning [connections.txt:12]: Duplicate edge between 'Student Union' and 'Library'.
+Warning [connections.txt:13]: Line does not contain exactly one '|' separator.
+Warning [connections.txt:14]: Source and destination buildings are the same (Library).
+connections.txt: 6 accepted, 5 rejected
 
-# Displays correct connections from Connections.txt
+  # RESULT : Pass -- rejects and filters out incorrectly input connections 
 
-===== Welcome to the Campus Navigation and Facility Analytics System! =====
-Select an option from the menu below:
- 1. View all facilities
- 2. Search facility by ID
- 3. View campus graph
- 4. Display graph counts and degrees
- 5. Find reachable buildings(BFS)
- 6. Add department
- 7. Search department
- 8. Display department hierarchy
- 9. Run preorder traversal
- 10. Exit
-Enter your choice: 4
- ====== Counts and Degrees ======
-Total amount of buildings: 6
--------------------------------------------
- - gym is connected to 2 other building(s).
- - engineering building is connected to 1 other building(s).
- - science building is connected to 2 other building(s).
- - business building is connected to 2 other building(s).
- - student union is connected to 3 other building(s).
- - library is connected to 2 other building(s).
--------------------------------------------
 
-# Lists proper counts and degrees of all buildings 
 
-===== Welcome to the Campus Navigation and Facility Analytics System! =====
-Select an option from the menu below:
- 1. View all facilities
- 2. Search facility by ID
- 3. View campus graph
- 4. Display graph counts and degrees
- 5. Find reachable buildings(BFS)
- 6. Add department
- 7. Search department
- 8. Display department hierarchy
- 9. Run preorder traversal
- 10. Exit
-Enter your choice: 5
-===== Find Reachable Buildings (BFS) =====
-Available buildings:
--------------------------------------------
+2. Shortest Path -- Start and Destination are the same (Option 8)
+- Input : 8, Library, Library
+- Expected Output: Chooses BFS loading, prompts for two buildings, and putputs fastest path between the two locations -- 
+  because Library and Library are the same building, it should just output "Library" and "Distance: 0"
+- Actual Output : 
+
+Enter your choice: 8
+===== Find Shortest Path (BFS) =====
+ - Available buildings:
 Library
 Student Union
 Science Building
@@ -202,36 +159,115 @@ Engineering Building
 Business Building
 Gym
 Observatory
-What building would you like to start from? (Please enter the building name): BUsinESS BuIldInG
-What building would you like to end at? (Please enter the building name):     STuDent UnIon
 -------------------------------------------
-You are located in business building and trying to get to student union
- ------------------------------------------------
-Path found from business building to student union:
-business building -> library -> student union
+What building would you like to start from? (Please enter the building name): Library
+What building would you like to end at? (Please enter the building name): Library
+-------------------------------------------
+ -----------------------------------------------------------------------------------
+You are located in the library and trying to get to library
+Path found from library to library:
+library
+ Distance between buildings : 0
 
-# Ignores improper capitalization and whitespace, finds the proper shortest path between the two desired buildings 
-
-===== Welcome to the Campus Navigation and Facility Analytics System! =====
-Select an option from the menu below:
- 1. View all facilities
- 2. Search facility by ID
- 3. View campus graph
- 4. Display graph counts and degrees
- 5. Find reachable buildings(BFS)
- 6. Add department
- 7. Search department
- 8. Display department hierarchy
- 9. Run preorder traversal
- 10. Exit
-Enter your choice: 10
-
-# Exits properly 
-
-whj0018@cell15-cse:~/GroupProject2$
+  # RESULT : Pass -- Distance from same location to same location is corrct : 0, and only lists oyt "Library". 
 
 
 
+3.  Shortest Path -- unknown start
+- Input : 8, Park, Library
+- Expected Output: Chooses BFS loading, prompts for two buildings, and rejects first input for not being a valid location
+- Actual Output : 
+
+Enter your choice: 8
+===== Find Shortest Path (BFS) =====
+ - Available buildings:
+Library
+Student Union
+Science Building
+Engineering Building
+Business Building
+Gym
+Observatory
+-------------------------------------------
+What building would you like to start from? (Please enter the building name): Park
+What building would you like to end at? (Please enter the building name): Library
+-------------------------------------------
+park is not a valid building. Try again.
+
+   # RESULT : PASS -- Park is not recoginizd as a valid building. 
+
+
+
+4. Shortest Path -- unknown destination 
+- Input : 8, Library, Space Station
+- Expected Output: Chooses BFS loading, prompts for two buildings, and rejects second input for not being a valid building location
+- Actual Output : 
+
+Enter your choice: 8
+===== Find Shortest Path (BFS) =====
+ - Available buildings:
+Library
+Student Union
+Science Building
+Engineering Building
+Business Building
+Gym
+Observatory
+-------------------------------------------
+What building would you like to start from? (Please enter the building name): Library
+What building would you like to end at? (Please enter the building name): Space Station
+-------------------------------------------
+ -----------------------------------------------------------------------------------
+You are located in the library and trying to get to space station
+ === No path exists between library and space station ===
+
+   # RESULT : PASS -- No path is found because there is no path to be found. 
+
+
+
+
+5. Two Equally Short Routes (Neighbor Order Priority Proof) : Library to Gym, and Engineering Building to Student Union
+- Input : 8, Library/Engineering Building, Gym/Student Union
+- Expected Output: Chooses BFS loading, prompts for two buildings, outputs the found BFS path (neighbor ordeer) and outputs distance as 2. 
+- Actual Output : 
+
+  #1 Library -> Gym
+
+What building would you like to start from? (Please enter the building name): Library
+What building would you like to end at? (Please enter the building name): Gym
+-------------------------------------------
+ -----------------------------------------------------------------------------------
+You are located in the library and trying to get to gym
+Path found from library to gym:
+library -> student union -> gym
+ Distance between buildings : 2
+
+
+  #2 Engineering -> Student Union
+
+What building would you like to start from? (Please enter the building name): Engineering Building
+What building would you like to end at? (Please enter the building name): Student Union
+-------------------------------------------
+ -----------------------------------------------------------------------------------
+You are located in the engineering building and trying to get to student union
+Path found from engineering building to student union:
+engineering building -> science building -> student union
+ Distance between buildings : 2
+
+    # RESULT : PASS -- Both paths have a distance of two and connect properly through neighbor order. 
+
+
+
+6.  BFS From an Isolated Building
+#1 
+What building would you like to start from? (Please enter the building name): Observatory
+What building would you like to end at? (Please enter the building name): library
+-------------------------------------------
+ -----------------------------------------------------------------------------------
+You are located in the observatory and trying to get to library
+ === No path exists between observatory and library ===
+
+  # RESULT : PASS -- Observatory is an isolated building and has no valid connections -- No path exists. 
 
 === Member C (Ujjwol KC) - DepartmentTree Test Results ===
 
