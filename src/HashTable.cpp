@@ -354,7 +354,7 @@ void HashTable::searchAndPrintById(const std::string& rawInput) const {
               << found->getFacilityBuilding() << " | "
               << found->getFacilityCategory() << " ======\n";
 }
-
+// Search facilities by name (case-insensitive substring match)
 std::vector<Facility> HashTable::searchByName(const std::string& rawQuery) const {
     std::vector<Facility> matches;
     std::string needle = toLower(trim(rawQuery));
