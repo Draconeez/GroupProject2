@@ -213,14 +213,15 @@ void campusGraph::displayGraph(const std::vector<std::string>& acceptedBuildings
 		std::cout << building << "   -->   "; // Prints accepted building first 
 
 		auto it = adjList.find(normalizedBldg); // find building in adj list 
-		if (it != adjList.end()) {
+		if (it != adjList.end() && !it->second.empty()) {
 			// Iterate only through this building's connections
 			for (const auto& neighbor : it->second) { 
 				std::cout << neighbor << ", ";
 			}
 			std::cout << "\n";
-		} else {
-			std::cout << "No connections found \n";
+		}
+		else {
+			std::cout << "No Connections found\n";
 		}
 	}
 	std::cout << "====================================================" << std::endl;
@@ -229,17 +230,6 @@ void campusGraph::displayGraph(const std::vector<std::string>& acceptedBuildings
 const std::unordered_map<std::string, std::vector<std::string>>& campusGraph::getAdjList() const {
 	return adjList;
 }
-
-void campusGraph::reachableBFS(const std::string& startNode, const std::vector<std::string>& acceptedBuildings)
-{
-	const std::string normalizedStart = normalizeBuildingName(startNode);
-
-	for (const auto& neighbor : acceptedBuildings) {
-		BFS(startNode, neighbor, acceptedBuildings);
-	}
-	std::cout << "\n";
-}
-
 
 // BFS searching for reachable buildings
 void campusGraph::BFS(const std::string& startNode, const std::string& endNode, const std::vector<std::string>& acceptedBuildings)
@@ -258,9 +248,12 @@ void campusGraph::BFS(const std::string& startNode, const std::string& endNode, 
 	std::queue<std::string> q;
 	// To create the actual path directions for the user     
 	std::unordered_map<std::string, std::string> parent;
+	// Track the number of edges in the shortest path
+	std::unordered_map<std::string, int> distance;
 
 	// We start the BFS with the starting building the user entered 
 	visited.insert(normalizedStart);
+	distance[normalizedStart] = 0;
 	q.push(normalizedStart);
 	bool found = false;
 
@@ -284,6 +277,7 @@ void campusGraph::BFS(const std::string& startNode, const std::string& endNode, 
 			if (visited.find(neighbor) == visited.end()) {
 				visited.insert(neighbor);
 				parent[neighbor] = currentNode; // Track how we got to this neighbor
+				distance[neighbor] = distance[currentNode] + 1;
 				q.push(neighbor);
 			}
 		}
@@ -291,7 +285,7 @@ void campusGraph::BFS(const std::string& startNode, const std::string& endNode, 
 
 	// Print the path for the user !
 	if (found) {
-		std::cout << "Path found from " << normalizedStart << " to " << normalizedEnd << ":   ";
+		std::cout << "Path found from " << normalizedStart << " to " << normalizedEnd << ":   \n";
 
 		// Reconstruct  path backwards
 		std::vector<std::string> path;
@@ -309,14 +303,59 @@ void campusGraph::BFS(const std::string& startNode, const std::string& endNode, 
 				std::cout << " -> ";
 			}
 		}
-		std::cout << "\n";
+		std::cout << "\n Distance between buildings : " << distance[normalizedEnd] << "\n";
 	}
 	else {
 		std::cout << " === No path exists between " << normalizedStart << " and " << normalizedEnd << " === \n";
 	}
-};
 
+}
 
+void campusGraph::reachableBFS(const std::string& startNode, const std::vector<std::string>& acceptedBuildings)
+{
+	const std::string normalizedStart = normalizeBuildingName(startNode);
+
+	if (adjList.find(normalizedStart) == adjList.end()) {
+		std::cout << normalizedStart << " is not a valid building. Try again. \n";
+		return;
+	}
+
+	std::unordered_set<std::string> visited;
+	std::queue<std::string> q;
+	visited.insert(normalizedStart);
+	q.push(normalizedStart);
+
+	while (!q.empty()) {
+		const std::string current = q.front();
+		q.pop();
+
+		auto it = adjList.find(current);
+		if (it == adjList.end()) {
+			continue;
+		}
+
+		for (const std::string& neighbor : it->second) {
+			if (visited.find(neighbor) == visited.end()) {
+				visited.insert(neighbor);
+				q.push(neighbor);
+			}
+		}
+	}
+
+	size_t reachableCount = 0;
+	for (const auto& building : acceptedBuildings) {
+		if (visited.find(normalizeBuildingName(building)) != visited.end()) {
+			++reachableCount;
+		}
+	}
+
+	for (const auto& neighbor : acceptedBuildings) {
+		BFS(normalizedStart, neighbor, acceptedBuildings);
+	}
+	std::cout << "--------------------------------------------------- \n";
+	std::cout << "Reachable : " << reachableCount << " of " << no_vertices_ << " building(s). \n";
+	std::cout << "\n";
+}
 
 // Display Counts and Degrees of each vertex(building)!! ! 
 void campusGraph::displayCAD(const std::vector<std::string>& acceptedBuildings)
@@ -346,4 +385,105 @@ void campusGraph::displayCAD(const std::vector<std::string>& acceptedBuildings)
 	std::cout << "-------------------------------------------" << std::endl;
 	std::cout << "Total connections (edges): " << (totalDegreeSum / 2) << std::endl; 
 	std::cout << "================================================" << std::endl;
+};
+
+
+void campusGraph::GraphConnecvityReport(const std::vector<std::string>& acceptedBuildings) const {
+	
+	// Getting the total amount of buildings -- Borrowed from CAD
+	const size_t totalVertices = acceptedBuildings.size();
+	std::cout << "Total buildings: " << totalVertices << "\n";
+
+	if (acceptedBuildings.empty()) {
+		std::cout << "Total connections: 0\n";
+		std::cout << "Highest Degree: (0) None\n";
+		std::cout << "Isolated buildings: None\n";
+		std::cout << "Connected components: 0\n";
+		return;
+	}
+
+	size_t totalDegreeSum = 0;
+	size_t highestDegree = 0;
+	std::vector<std::string> highestDegreeBuildings;
+	std::vector<std::string> isolatedBuildings;
+
+	// Pulling accepwtedBuildings to get highest degree building and isolated building 
+	for (const auto& building : acceptedBuildings) {
+		const std::string normalized = normalizeBuildingName(building);
+		size_t degree = 0;
+
+		auto it = adjList.find(normalized);
+		if (it != adjList.end()) {
+			degree = it->second.size();
+		}
+
+		totalDegreeSum += degree;
+		if (degree > highestDegree) {
+			highestDegree = degree;
+			highestDegreeBuildings.clear();
+			highestDegreeBuildings.push_back(building);
+		} else if (degree == highestDegree) {
+			highestDegreeBuildings.push_back(building);
+		}
+
+		if (degree == 0) {
+			isolatedBuildings.push_back(building);
+		}
+	}
+
+	std::cout << "Total connections: " << (totalDegreeSum / 2) << "\n";
+	std::cout << "Highest Degree: (" << highestDegree << ") ";
+	for (size_t i = 0; i < highestDegreeBuildings.size(); ++i) {
+		if (i > 0) {
+			std::cout << ", ";
+		}
+		std::cout << highestDegreeBuildings[i];
+	}
+	std::cout << "\n";
+
+	std::cout << "Isolated buildings: ";
+	if (isolatedBuildings.empty()) {
+		std::cout << "None";
+	} else {
+		for (size_t i = 0; i < isolatedBuildings.size(); ++i) {
+			if (i > 0) {
+				std::cout << ", ";
+			}
+			std::cout << isolatedBuildings[i];
+		}
+	}
+	std::cout << "\n";
+
+	std::unordered_set<std::string> visited;
+	size_t componentCount = 0;
+	for (const auto& building : acceptedBuildings) {
+		const std::string start = normalizeBuildingName(building);
+		if (visited.find(start) != visited.end()) {
+			continue;
+		}
+
+		componentCount++;
+		std::queue<std::string> pending;
+		visited.insert(start);
+		pending.push(start);
+
+		while (!pending.empty()) {
+			const std::string current = pending.front();
+			pending.pop();
+
+			auto it = adjList.find(current);
+			if (it == adjList.end()) {
+				continue;
+			}
+
+			for (const auto& neighbor : it->second) {
+				if (visited.find(neighbor) == visited.end()) {
+					visited.insert(neighbor);
+					pending.push(neighbor);
+				}
+			}
+		}
+	}
+
+	std::cout << "Connected components: " << componentCount << "\n";
 };

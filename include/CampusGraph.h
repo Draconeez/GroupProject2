@@ -47,5 +47,6 @@ public:
 	void BFS(const std::string& startNode, const std::string& endNode, const std::vector<std::string>& acceptedBuildings); 	// BFS
 	void displayCAD(const std::vector<std::string>& acceptedBuildings);  	// Counts and degrees
 
+	void GraphConnecvityReport(const std::vector<std::string>& acceptedBuildings) const;
 };
 #endif 
