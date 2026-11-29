@@ -25,9 +25,10 @@ Reflection:
 For Project 2, the Smart Campus Navigation and Facility Analytics System, I was in charge of designing and 
 implementing the Campus Graph system. I added all uses of the graph system, including the adjacency list display, 
 counts and degrees, BFS, BFS reachability, and the Graph Connectivity Report. I briefly reviewed KC's code, and 
-did not run into any syntax or logic errors. The only bugs I found were in my own code, most recently a logic
-error within the dispay graph -- Obseervatory was not showing up "No Connections Found" but rather, blank. 
-Adding an "if empty" statement fixed this error. 
+did not run into any syntax or logic errors.  However, there were a few missing order functions and no menu missing
+menu options for some of the department options, so those were implemented by Aryn and I. The only bugs I found were in my own 
+code, most recently a logicerror within the dispay graph -- Obseervatory was not showing up "No Connections 
+Found" but rather, blank. Adding an "if empty" statement fixed this error. 
 
 
 

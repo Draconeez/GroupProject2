@@ -266,7 +266,7 @@ int main(int argc, char* argv[]) {
 			break;
 		case 13: 
 			//  Postorder traversal 
-			//deptTree.
+			deptTree.displayPostorder();
 			break;
 		case 14:
 			// Level-order traversal
